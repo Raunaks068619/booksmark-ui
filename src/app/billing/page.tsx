@@ -1,24 +1,16 @@
-import { getSession } from "@/lib/auth/session";
-import { redirect } from "next/navigation";
-import DashboardLayout from "@/components/dashboard/DashboardLayout";
-import { db } from "@/lib/db";
-import { bookmarks } from "@/lib/db/schema";
-import { eq, count } from "drizzle-orm";
-import BillingClient from "./BillingClient";
+import { redirect } from 'next/navigation';
+import DashboardLayout from '@/components/dashboard/DashboardLayout';
+import BillingClient from './BillingClient';
+import { fetchFromBackend, getServerSession } from '@/lib/server-api';
 
 export default async function BillingPage() {
-  const session = await getSession();
+  const session = await getServerSession();
 
   if (!session?.internalId) {
-    redirect("/login");
+    redirect('/login');
   }
 
-  const [bookmarkStats] = await db
-    .select({ total: count() })
-    .from(bookmarks)
-    .where(eq(bookmarks.user_id, session.internalId));
-
-  const bookmarkCount = bookmarkStats?.total ?? 0;
+  const { count: bookmarkCount } = await fetchFromBackend<{ count: number }>('/api/bookmarks/stats');
 
   return (
     <DashboardLayout>

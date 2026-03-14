@@ -10,7 +10,7 @@ import {
     computeNextSendAt,
     formatNextSendLabel,
     type DigestFrequency,
-} from "@/lib/email/scheduleUtils";
+} from "@/lib/schedule-utils";
 import styles from "./page.module.css";
 
 type Frequency = DigestFrequency; // 'weekly' | 'monthly'

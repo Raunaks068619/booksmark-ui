@@ -1,0 +1,14 @@
+After google login user will be redirected to the /auth/connect-X page where he can connect his X account. 
+
+
+1. Login page with google login button
+
+2. Onboarding process: the x auth page will be converted to /onboarding page with 3 steps to show clicking after auth it comes back to the same page /onboarding, will be in a single page only which 3 steps
+    stepper1 - X auth refer ui_screenshots_with_names/onboarding/x_auth.png
+    stepper2 - Here we auto fetch the top 10 bookmarks already and store it in table bookmarks and show here itself, refer ui_screenshots_with_names/onboarding/user_insights.png
+    stepper3 - THis is going to be a Search functionality page where user can search for bookmarks and we show the results just for the SHOWCASE, refer ui_screenshots_with_names/onboarding/search_bookmarks.png
+
+3. /home will now be /dashboard and its UI is totally new, refer ui_screenshots_with_names/dashboard/dashboard.png
+   - Also we have to Changeth common layout components as well like the sidebar refer ui_screenshots_with_names/sidebar.png
+   - Also we are adding a right side panel that shows AI chat functionality refer ui_screenshots_with_names/ai_chat_drawer_right_panel.png
+   - Once the user is in dashboard page the collections must be Created and stored in tables automatically

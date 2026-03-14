@@ -1,0 +1,27 @@
+📘 Booksmark — Product Requirements Document (PRD)
+
+1. Product Overview
+Product name: Booksmark
+Domain: booksmark.ai
+Tagline: Save ideas now. Understand them later.
+Booksmark is an AI-powered knowledge capture and reflection tool that lets users save X (Twitter) posts and threads frictionlessly, receive concise summaries later via a digest, and deeply understand saved ideas through AI chat — without interrupting their browsing flow.
+Booksmark is not a bookmarking app. It is a thinking assistant for ideas discovered in fast-moving feeds.
+
+2. Problem Statement
+User Problems
+Users discover valuable ideas on X but don’t have time to read or think deeply in the moment.
+Existing bookmarks pile up and are rarely revisited.
+When users return, long threads feel cognitively heavy.
+No tool helps users understand saved content — only save it.
+Finance, tech, and knowledge-heavy users want clarity, not more content.
+Current Workarounds
+X bookmarks (no summaries, no thinking aid)
+Screenshots
+Notes apps (manual, high friction)
+“Read later” tools (focus on reading, not understanding)
+All fail to close the loop between saving and understanding.
+
+3. Solution
+Booksmark introduces a delayed, intentional understanding loop:
+Save → Wait → Digest → Understand → Chat
+Users can continue browsing freely, knowing that Booksmark will bring saved ideas back to them at the right time — summarized and ready for reflection.

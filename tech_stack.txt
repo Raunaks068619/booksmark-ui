@@ -1,0 +1,12 @@
+This is going to be a web app monorepo using Next.js, TypeScript, and Tailwind CSS.
+
+the APIs will be integrated using nextjs api functionality so create the project structrre accordingly
+
+we dont need flashy UI right now i want to work first on the backend part and deploy it on vercel
+
+Im thinking of using supabase for the backend database storage options and twitter Auth
+
+the app will have 3 main pages
+1. Home Page
+2. Saved Page
+3. Settings Page

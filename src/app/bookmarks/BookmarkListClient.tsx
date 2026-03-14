@@ -21,10 +21,10 @@ interface BookmarkWithInsight {
         color: string;
     } | null;
     insight?: {
-        key_takeaways: any;
-        detailed_summary: string | null;
+        key_takeaways?: any;
+        detailed_summary?: string | null;
         tags?: any;
-    };
+    } | null;
 }
 
 export default function BookmarkListClient({

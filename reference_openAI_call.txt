@@ -1,0 +1,185 @@
+const OpenAI = require('openai');
+
+// Initialize the OpenAI Client
+const openai = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY,
+});
+
+/**
+ * Generates a URL-friendly slug from a title
+ * Example: "Flat 10% Off on Dior" -> "flat-10-off-on-dior"
+ */
+function generateSlug(title) {
+    return title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')  // Replace non-alphanumeric with hyphens
+        .replace(/^-+|-+$/g, '');      // Remove leading/trailing hyphens
+}
+
+/**
+ * Generates suggestion details (merchant) and component details (customer) with slug
+ * Uses enriched data from BigQuery JOIN to create contextual messaging
+ */
+async function generateTitlesAndDescriptions(rowData) {
+
+    // Parse json_for_prompt if it's a string
+    let promptJson = {};
+    try {
+        promptJson = typeof rowData.json_for_prompt === 'string'
+            ? JSON.parse(rowData.json_for_prompt)
+            : rowData.json_for_prompt || {};
+    } catch (e) {
+        console.warn('Failed to parse json_for_prompt:', e.message);
+    }
+
+    // Extract key information for context
+    const context = {
+        couponName: rowData.coupon_name,
+        couponId: rowData.coupon_id,
+        salesChannelName: rowData.name,
+        productCount: rowData.product_count,
+        categorySlug: rowData.covered_l3_slugs?.[0] || 'products',
+        discountPercentage: rowData.promo_percentage,
+        startDate: rowData.start_date,
+        endDate: rowData.end_date,
+        logicLong: rowData.logic_long,
+        salesDefinition: rowData.sales_definition,
+        filters: rowData.filters_and_thresholds_for_final_eligibility,
+        promptJson: promptJson
+    };
+
+    const systemPrompt = `
+    You are an expert E-commerce Marketing Copywriter specializing in dual-audience messaging.
+    Your task is to create two distinct sets of titles and descriptions from the same coupon data:
+    
+    1. SUGGESTION DETAILS (for sellers/business users):
+       - Clear, technical, and descriptive
+       - Focus on strategy, logic, and business value
+       - Include specific details: category names, product counts, eligibility criteria
+       - Use terms like "Category Revival", "Brand Promotion", "Price Point Strategy"
+       - Professional tone, emphasizes actionable insights
+       
+    2. SUGGESTION COMPONENT DETAILS (for end consumers):
+       - Marketing-focused, engaging, and persuasive
+       - Focus on benefits, savings, and urgency
+       - Use compelling language: "Save now", "Limited time", "Exclusive offer"
+       - Avoid technical jargon, prioritize emotional appeal
+       - Friendly, enthusiastic tone that drives action
+    
+    CRITICAL: Output ONLY valid JSON with this exact structure:
+    {
+      "suggestion_details": {
+        "title": "string (max 80 chars)",
+        "description": "string (max 200 chars)"
+      },
+      "suggestion_component_details": {
+        "title": "string (max 80 chars)",
+        "description": "string (max 200 chars)"
+      }
+    }
+    
+    No markdown, no code blocks, just pure JSON.
+  `;
+
+    const userPrompt = `
+    Create merchant and customer messaging for this promotion:
+    
+    COUPON DETAILS:
+    - Name: ${context.couponName}
+    - ID: ${context.couponId}
+    - Sales Channel: ${context.salesChannelName}
+    - Discount: ${context.discountPercentage}%
+    - Duration: ${context.startDate} to ${context.endDate}
+    
+    PRODUCT SCOPE:
+    - Category: ${context.categorySlug}
+    - Product Count: ${context.productCount} products
+    
+    TECHNICAL LOGIC:
+    ${context.logicLong}
+    
+    ELIGIBILITY CRITERIA:
+    ${context.filters}
+    
+    SALES DEFINITION:
+    ${context.salesDefinition}
+    
+    ADDITIONAL CONTEXT:
+    ${JSON.stringify(context.promptJson, null, 2)}
+    
+    INSTRUCTIONS:
+    1. Merchant Title: Create a clear, descriptive title that explains the promotion strategy
+       Example: "Category Revival: ${context.categorySlug} (${context.productCount} Products)"
+    
+    2. Merchant Description: Explain the technical rationale and business value
+       Example: "Targeting slow-moving products in ${context.categorySlug} category with ${context.discountPercentage}% discount. Products identified based on zero sales in last 30 days, focusing on P1-P4 price buckets."
+    
+    3. Customer Title: Create an engaging, benefit-focused title
+       Example: "Get ${context.discountPercentage}% Off on ${context.categorySlug}!"
+    
+    4. Customer Description: Write compelling marketing copy
+       Example: "Discover amazing deals on ${context.categorySlug}! Save ${context.discountPercentage}% on ${context.productCount} handpicked products. Limited time offer - shop now!"
+    
+    Format the category slug to be human-readable (e.g., "beanie-caps" → "Beanie Caps").
+  `;
+
+    try {
+        const response = await openai.chat.completions.create({
+            model: "gpt-4-turbo-preview",
+            messages: [
+                { role: "system", content: systemPrompt },
+                { role: "user", content: userPrompt }
+            ],
+            response_format: { type: "json_object" },
+            temperature: 0.7, // Slight creativity for marketing copy,
+        });
+
+        const rawContent = response.choices[0].message.content;
+
+        console.log('\n--- OpenAI Title/Description Response ---');
+        console.log('Coupon:', context.couponId);
+        console.log('Response length:', rawContent.length, 'characters');
+        console.log('--- End Response ---\n');
+
+        try {
+            const result = JSON.parse(rawContent);
+
+            // Validate structure
+            if (!result.suggestion_details || !result.suggestion_component_details) {
+                console.warn('⚠ Missing required fields in OpenAI response:');
+                console.warn('  - suggestion_details:', !!result.suggestion_details);
+                console.warn('  - suggestion_component_details:', !!result.suggestion_component_details);
+                throw new Error('Invalid response structure from OpenAI');
+            }
+
+            if (!result.suggestion_details.title || !result.suggestion_details.description ||
+                !result.suggestion_component_details.title || !result.suggestion_component_details.description) {
+                console.warn('⚠ Missing title/description fields');
+                throw new Error('Incomplete title/description data from OpenAI');
+            }
+
+            // Generate slug from customer title
+            result.suggestion_component_details.slug = generateSlug(result.suggestion_component_details.title);
+
+            return result;
+        } catch (parseError) {
+            console.error('\n✗ JSON Parse Error:');
+            console.error('Position:', parseError.message);
+            console.error('\nFull raw content:');
+            console.error(rawContent);
+            throw new Error(`Failed to parse OpenAI response: ${parseError.message}`);
+        }
+    } catch (error) {
+        console.error("\n✗ Error communicating with OpenAI:");
+        console.error('Message:', error.message);
+        if (error.response) {
+            console.error('Status:', error.response.status);
+            console.error('Data:', error.response.data);
+        }
+        throw error;
+    }
+}
+
+module.exports = {
+    generateTitlesAndDescriptions
+};

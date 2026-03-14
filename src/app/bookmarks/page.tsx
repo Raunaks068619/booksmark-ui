@@ -1,85 +1,59 @@
-import { getSession } from '@/lib/auth/session';
-import { db } from '@/lib/db';
-import { bookmarks, collections, genai_insights } from '@/lib/db/schema';
-import { eq, desc } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import BookmarkListClient from './BookmarkListClient';
 import { getCollectionDesign } from '@/lib/constants';
+import { fetchFromBackend, getServerSession } from '@/lib/server-api';
 
 export default async function BookmarksPage() {
-    const session = await getSession();
+  const session = await getServerSession();
 
-    if (!session?.internalId) {
-        redirect('/login');
-    }
+  if (!session?.internalId) {
+    redirect('/login');
+  }
 
-    // Fetch all bookmarks for the user
-    const userBookmarks = await db.query.bookmarks.findMany({
-        where: eq(bookmarks.user_id, session.internalId),
-        orderBy: [desc(bookmarks.saved_at)],
-    });
+  const [{ bookmarks }, { collections }] = await Promise.all([
+    fetchFromBackend<{ bookmarks: Array<{
+      id: string;
+      tweet_id: string;
+      collection_id: string | null;
+      content: string | null;
+      summary: string | null;
+      author_name: string | null;
+      author_username: string | null;
+      author_avatar_url: string | null;
+      insight?: {
+        key_takeaways?: unknown;
+        detailed_summary?: string | null;
+        tags?: unknown;
+      } | null;
+    }> }>('/api/bookmarks'),
+    fetchFromBackend<{ collections: Array<{
+      id: string;
+      name: string;
+      color: string | null;
+    }> }>('/api/collections'),
+  ]);
 
-    // Fetch all AI insights for these bookmarks
-    const bookmarkIds = userBookmarks.map(b => b.id);
-    const insights = bookmarkIds.length > 0
-        ? await db.query.genai_insights.findMany({
-            where: (table, { and, inArray, eq }) => and(
-                inArray(table.target_id, bookmarkIds),
-                eq(table.target_type, 'bookmark')
-            )
-        })
-        : [];
+  const collectionMap = new Map(collections.map((collection, index) => {
+    const fallbackDesign = getCollectionDesign(collection.name, index);
+    return [
+      collection.id,
+      {
+        id: collection.id,
+        name: collection.name,
+        color: collection.color || fallbackDesign.color,
+      },
+    ] as const;
+  }));
 
-    let userCollections: Array<{
-        id: string;
-        name: string;
-        color: string | null;
-    }> = [];
+  const bookmarksWithCollections = bookmarks.map(bookmark => ({
+    ...bookmark,
+    collection: bookmark.collection_id ? collectionMap.get(bookmark.collection_id) || null : null,
+  }));
 
-    try {
-        userCollections = await db.select({
-            id: collections.id,
-            name: collections.name,
-            color: collections.color,
-        })
-            .from(collections)
-            .where(eq(collections.user_id, session.internalId))
-            .orderBy(desc(collections.created_at));
-    } catch (error) {
-        userCollections = await db.select({
-            id: collections.id,
-            name: collections.name,
-        })
-            .from(collections)
-            .where(eq(collections.user_id, session.internalId))
-            .orderBy(desc(collections.created_at))
-            .then((rows) => rows.map((row) => ({ ...row, color: null })));
-        console.warn('Falling back to legacy collections query without color column:', error);
-    }
-
-    const collectionMap = new Map(userCollections.map((collection, index) => {
-        const fallbackDesign = getCollectionDesign(collection.name, index);
-        return [
-            collection.id,
-            {
-                id: collection.id,
-                name: collection.name,
-                color: collection.color || fallbackDesign.color,
-            }
-        ] as const;
-    }));
-
-    // Map insights to bookmarks for easier rendering
-    const bookmarksWithInsights = userBookmarks.map(bookmark => ({
-        ...bookmark,
-        insight: insights.find(i => i.target_id === bookmark.id),
-        collection: bookmark.collection_id ? collectionMap.get(bookmark.collection_id) : null,
-    }));
-
-    return (
-        <DashboardLayout>
-            <BookmarkListClient initialBookmarks={bookmarksWithInsights} />
-        </DashboardLayout>
-    );
+  return (
+    <DashboardLayout>
+      <BookmarkListClient initialBookmarks={bookmarksWithCollections} />
+    </DashboardLayout>
+  );
 }

@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { getSession } from '@/lib/auth/session';
+import { getServerSession } from '@/lib/server-api';
 
 export default async function Header() {
-    const session = await getSession();
+    const session = await getServerSession();
 
     return (
         <header className="flex justify-between items-center mb-12 max-w-4xl mx-auto w-full">
@@ -22,7 +22,7 @@ export default async function Header() {
                         @{session.username}
                     </span>
                 )}
-                <form action="/api/auth/x/logout" method="POST">
+                <form action="/api/auth/logout" method="POST">
                     <button
                         type="submit"
                         className="px-4 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/10 transition-colors"

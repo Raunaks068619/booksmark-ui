@@ -76,7 +76,7 @@ export default function CollectionsClient({ initialCollections, bookmarks }: Col
         console.log("Creating collection:", { name: collectionName, bookmarks: selectedBookmarks });
 
         try {
-            const response = await fetch('/api/collections/create', {
+            const response = await fetch('/api/collections', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

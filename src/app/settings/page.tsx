@@ -1,43 +1,40 @@
-import { getSession } from '@/lib/auth/session';
-import { db } from '@/lib/db';
-import { users, bookmarks } from '@/lib/db/schema';
-import { eq, count } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
-import SettingsClient from "./SettingsClient";
+import SettingsClient from './SettingsClient';
+import { fetchFromBackend, getServerSession } from '@/lib/server-api';
 
 export default async function SettingsPage() {
-    const session = await getSession();
+  const session = await getServerSession();
 
-    if (!session?.internalId) {
-        redirect('/login');
-    }
+  if (!session?.internalId) {
+    redirect('/login');
+  }
 
-    const user = await db.query.users.findFirst({
-        where: eq(users.id, session.internalId)
-    });
+  const [{ user }, { count: bookmarkCount }] = await Promise.all([
+    fetchFromBackend<{ user: {
+      name: string | null;
+      email: string | null;
+      avatar_url: string | null;
+      username: string | null;
+      digest_enabled?: boolean | null;
+      digest_frequency?: string | null;
+    } }>('/api/user/me'),
+    fetchFromBackend<{ count: number }>('/api/bookmarks/stats'),
+  ]);
 
-    if (!user) {
-        redirect('/login');
-    }
-
-    // Get bookmark count
-    const [result] = await db.select({ value: count() }).from(bookmarks).where(eq(bookmarks.user_id, user.id));
-    const bookmarkCount = result.value;
-
-    return (
-        <SettingsClient
-            user={{
-                name: user.name || "User",
-                email: user.email || "",
-                image: user.avatar_url || "",
-            }}
-            xAccount={user.username ? {
-                username: user.username,
-                lastSyncAt: null,
-            } : null}
-            digestEnabled={false} // Placeholder, need digest table if exists
-            digestFrequency="daily"
-            bookmarkCount={bookmarkCount}
-        />
-    );
+  return (
+    <SettingsClient
+      user={{
+        name: user.name || 'User',
+        email: user.email || '',
+        image: user.avatar_url || '',
+      }}
+      xAccount={user.username ? {
+        username: user.username,
+        lastSyncAt: null,
+      } : null}
+      digestEnabled={Boolean(user.digest_enabled)}
+      digestFrequency={user.digest_frequency || 'daily'}
+      bookmarkCount={bookmarkCount}
+    />
+  );
 }

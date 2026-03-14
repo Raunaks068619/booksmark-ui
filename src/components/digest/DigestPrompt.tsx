@@ -9,23 +9,21 @@ interface DigestPromptProps {
 }
 
 export default function DigestPrompt({ onClose }: DigestPromptProps) {
-    const [frequency, setFrequency] = useState<"daily" | "weekly">("daily");
+    const [frequency, setFrequency] = useState<"weekly" | "monthly">("weekly");
     const [saving, setSaving] = useState(false);
 
     const handleEnable = async () => {
         setSaving(true);
 
         try {
-            const response = await fetch("/api/digest", {
-                method: "POST",
+            const response = await fetch("/api/user/digest", {
+                method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     enabled: true,
                     frequency,
-                    time: "09:00",
-                    days: frequency === "daily"
-                        ? ["mon", "tue", "wed", "thu", "fri"]
-                        : ["mon"],
+                    day: 1,
+                    hour: 9,
                 }),
             });
 
@@ -67,25 +65,25 @@ export default function DigestPrompt({ onClose }: DigestPromptProps) {
 
                 <div className={styles.options}>
                     <button
-                        onClick={() => setFrequency("daily")}
-                        className={`${styles.option} ${frequency === "daily" ? styles.optionActive : ""}`}
-                    >
-                        <span className={styles.optionIcon}>
-                            <Sun size={20} strokeWidth={2} />
-                        </span>
-                        <span className={styles.optionLabel}>Daily</span>
-                        <span className={styles.optionDetail}>Weekdays · 9am</span>
-                    </button>
-
-                    <button
                         onClick={() => setFrequency("weekly")}
                         className={`${styles.option} ${frequency === "weekly" ? styles.optionActive : ""}`}
                     >
                         <span className={styles.optionIcon}>
-                            <Calendar size={20} strokeWidth={2} />
+                            <Sun size={20} strokeWidth={2} />
                         </span>
                         <span className={styles.optionLabel}>Weekly</span>
-                        <span className={styles.optionDetail}>Monday · 9am</span>
+                        <span className={styles.optionDetail}>Monday · 9am UTC</span>
+                    </button>
+
+                    <button
+                        onClick={() => setFrequency("monthly")}
+                        className={`${styles.option} ${frequency === "monthly" ? styles.optionActive : ""}`}
+                    >
+                        <span className={styles.optionIcon}>
+                            <Calendar size={20} strokeWidth={2} />
+                        </span>
+                        <span className={styles.optionLabel}>Monthly</span>
+                        <span className={styles.optionDetail}>1st day · 9am UTC</span>
                     </button>
                 </div>
 

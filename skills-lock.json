@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "skills": {
+    "Desktop Control": {
+      "source": "patrickporto/desktop-agent",
+      "sourceType": "github",
+      "computedHash": "ef92d43bcedad165261f577ad712221bc2624867984cc88ff9f7ef6b841b9507"
+    }
+  }
+}
