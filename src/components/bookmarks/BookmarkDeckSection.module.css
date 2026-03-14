@@ -1,0 +1,125 @@
+.deckSection {
+    margin-top: 1rem;
+}
+
+.deckCta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    border-radius: 16px;
+    padding: 1rem 1.1rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.deckCtaIcon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-brand-primary);
+    background: rgba(124, 58, 237, 0.1);
+    flex-shrink: 0;
+}
+
+.deckCtaText {
+    min-width: 0;
+    flex: 1;
+}
+
+.deckCtaTitle {
+    margin: 0 0 0.25rem 0;
+    font-size: var(--text-base);
+    font-weight: var(--font-semibold);
+    color: var(--color-text-primary);
+}
+
+.deckCtaDesc {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+}
+
+.deckCtaButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 0.55rem 0.85rem;
+    background: var(--color-brand-gradient);
+    color: #fff;
+    font-size: var(--text-sm);
+    font-weight: var(--font-semibold);
+}
+
+.deckCtaButton:hover {
+    filter: brightness(1.03);
+}
+
+.deckGenerating {
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: 1rem;
+    background: var(--color-surface);
+}
+
+.deckGenSpinner {
+    color: var(--color-brand-primary);
+    margin-bottom: 0.7rem;
+}
+
+.spinnerIcon {
+    animation: spin 1s linear infinite;
+}
+
+.deckGenText {
+    margin: 0 0 0.8rem 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+}
+
+.deckGenBar {
+    height: 6px;
+    background: var(--color-border-light);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.deckGenBarFill {
+    width: 45%;
+    height: 100%;
+    background: var(--color-brand-gradient);
+    animation: pulseSlide 1.2s ease-in-out infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes pulseSlide {
+    0% {
+        transform: translateX(-20%);
+    }
+    50% {
+        transform: translateX(80%);
+    }
+    100% {
+        transform: translateX(-20%);
+    }
+}
+
+@media (max-width: 768px) {
+    .deckCta {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

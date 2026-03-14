@@ -1,0 +1,143 @@
+.banner {
+    background: linear-gradient(90deg, #FFFDE7 0%, #FFF9C4 100%);
+    border-bottom: 1px solid rgba(253, 224, 71, 0.4);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    position: relative;
+    overflow: hidden;
+    animation: slideDown 0.3s ease-out;
+    margin: -32px -32px 32px -32px;
+    /* Negative margin to counteract parent padding */
+    border-radius: 24px 24px 0 0;
+    /* Match parent border radius */
+}
+
+
+
+.content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: var(--max-width-page);
+}
+
+.text {
+    font-size: 14px;
+    color: #854D0E;
+    /* Yellow-900 heavy text for contrast */
+    font-weight: 500;
+    margin: 0;
+}
+
+.highlight {
+    color: #713F12;
+    /* Darker brown/yellow for emphasis */
+    font-weight: 700;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.editButton {
+    background: transparent;
+    border: 1px solid rgba(161, 98, 7, 0.3);
+    color: #A16207;
+    /* Yellow-700 */
+    padding: 0 12px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    box-sizing: border-box;
+    /* Ensure border is included in height */
+}
+
+.editButton:hover {
+    background: rgba(161, 98, 7, 0.1);
+    border-color: #A16207;
+}
+
+.okButton {
+    background: #EAB308;
+    /* Yellow-500 */
+    border: none;
+    color: white;
+    padding: 0 16px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 4px rgba(234, 179, 8, 0.25);
+    box-sizing: border-box;
+}
+
+.okButton:hover {
+    background: #CA8A04;
+    /* Yellow-600 */
+    transform: translateY(-1px);
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@media (max-width: 640px) {
+    .banner {
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+        padding-top: 16px;
+        margin-top: -16px;
+        /* Adjust negative margin to account for padding */
+    }
+}
+
+@media (max-width: 768px) {
+    .banner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .actions {
+        width: 100%;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .editButton,
+    .okButton {
+        width: 100%;
+    }
+}

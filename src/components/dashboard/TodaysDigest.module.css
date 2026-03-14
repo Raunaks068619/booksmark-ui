@@ -1,0 +1,672 @@
+/* ═══════════════════════════════════
+   Today's Digest — State-Rich Styles
+   ═══════════════════════════════════ */
+
+.digestContainer {
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+
+/* ─── Debug Panel ─── */
+.debugPanel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: rgba(124, 58, 237, 0.04);
+  border: 1px dashed rgba(124, 58, 237, 0.2);
+  border-radius: 8px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.debugLabel {
+  font-weight: 700;
+  color: #7C3AED;
+  white-space: nowrap;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.debugSelect {
+  flex: 1;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(124, 58, 237, 0.2);
+  background: #ffffff;
+  color: #111827;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* ─── Base Card ─── */
+.card {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 16px;
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Background glow — positioned per state */
+.cardGlow {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Ensure content above glow */
+.card > *:not(.cardGlow) {
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Shared Typography ─── */
+.topLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7C3AED;
+  margin-bottom: 12px;
+}
+
+.heading {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-text-primary, #111827);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  margin-bottom: 6px;
+}
+
+.desc {
+  font-size: 14px;
+  color: var(--color-text-secondary, #4b5563);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+/* ─── Shared CTAs ─── */
+.ctaBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ctaWarm {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+}
+
+.ctaWarm:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+}
+
+.ctaPurple {
+  background: linear-gradient(135deg, #7C3AED, #6d28d9);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
+}
+
+.ctaPurple:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+}
+
+.ctaGhost {
+  background: transparent;
+  color: var(--color-text-tertiary, #6b7280);
+  padding: 0;
+  margin-top: 20px;
+}
+
+.ctaGhost:hover {
+  color: var(--color-text-primary, #111827);
+}
+
+/* Header with right badge */
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.cardHeaderLeft {
+  flex: 1;
+}
+
+/* Badge */
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.badgeAmber {
+  background: #fffbeb;
+  color: #d97706;
+  border: 1px solid #fde68a;
+}
+
+.badgeRed {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.badgeColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.badgeSub {
+  font-size: 11px;
+  color: #9ca3af;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+/* Progress */
+.progressTrack {
+  width: 100%;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #ef4444);
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+
+.progressLabel {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #9ca3af;
+  margin-bottom: 20px;
+}
+
+
+/* ══════════════════════════════════
+   STATE 1: GHOST LIBRARY
+   Warm, empty-shelf feel
+   ══════════════════════════════════ */
+.ghostLibrary {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 40%, #fff7ed 100%);
+  border-color: #fde68a;
+}
+
+.ghostLibrary .cardGlow {
+  background: #f59e0b;
+  top: -100px;
+  right: -100px;
+}
+
+.ghostLibrary .topLabel {
+  color: #b45309;
+}
+
+.ghostLibrary .heading {
+  color: #78350f;
+}
+
+
+/* ══════════════════════════════════
+   STATE 2: FIRST DIGEST
+   Celebratory purple/pink
+   ══════════════════════════════════ */
+.firstDigest {
+  background: linear-gradient(135deg, #fdf4ff 0%, #f3e8ff 40%, #ede9fe 100%);
+  border-color: #e9d5ff;
+}
+
+.firstDigest .cardGlow {
+  background: #c084fc;
+  top: -80px;
+  right: -60px;
+}
+
+.firstDigest .topLabel {
+  color: #9333ea;
+}
+
+.firstDigest .heading {
+  color: #6b21a8;
+}
+
+/* Pattern card (unique to first digest) */
+.patternCard {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 4px;
+  backdrop-filter: blur(4px);
+}
+
+.patternIcon {
+  color: #9333ea;
+  background: linear-gradient(135deg, #f3e8ff, #ede9fe);
+  padding: 10px;
+  border-radius: 10px;
+  display: flex;
+  flex-shrink: 0;
+}
+
+.patternBody {
+  flex: 1;
+}
+
+.patternTitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: #7c3aed;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.patternText {
+  font-size: 14px;
+  color: #4c1d95;
+  line-height: 1.5;
+}
+
+
+/* ══════════════════════════════════
+   STATE 3: SPARSE RETURNER
+   Cool, contemplative blue
+   ══════════════════════════════════ */
+.sparseReturner {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 40%, #e0f2fe 100%);
+  border-color: #bfdbfe;
+}
+
+.sparseReturner .cardGlow {
+  background: #3b82f6;
+  bottom: -100px;
+  left: -80px;
+}
+
+.sparseReturner .topLabel {
+  color: #2563eb;
+}
+
+.sparseReturner .heading {
+  color: #1e3a5f;
+}
+
+.quoteCard {
+  display: flex;
+  gap: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(59, 130, 246, 0.15);
+  backdrop-filter: blur(4px);
+}
+
+.quoteAccent {
+  width: 4px;
+  background: linear-gradient(180deg, #3b82f6, #2563eb);
+  flex-shrink: 0;
+}
+
+.quoteInner {
+  padding: 18px 20px;
+}
+
+.quoteText {
+  font-size: 15px;
+  color: #1e3a5f;
+  font-style: italic;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.quoteMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.nudge {
+  font-size: 13px;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+
+/* ══════════════════════════════════
+   STATE 4: REGULAR VISITOR
+   Clean, productive — subtle purple tones
+   ══════════════════════════════════ */
+.regularVisitor {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+.digestList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.digestRow {
+  display: flex;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fafafa;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.digestRow:hover {
+  border-color: #c4b5fd;
+  background: #faf5ff;
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.06);
+  transform: translateY(-1px);
+}
+
+.digestBullet {
+  color: #a855f7;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.digestRowBody {
+  flex: 1;
+}
+
+.digestRowTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 3px;
+}
+
+.digestRowDesc {
+  font-size: 13px;
+  color: #6b7280;
+  line-height: 1.45;
+}
+
+
+/* ══════════════════════════════════
+   STATE 5: LAPSED USER
+   Warm welcome — soft amber/peach
+   ══════════════════════════════════ */
+.lapsedUser {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 30%, #fff7ed 70%, #fff0f0 100%);
+  border-color: #fdba74;
+}
+
+.lapsedUser .cardGlow {
+  background: #f59e0b;
+  bottom: -80px;
+  right: -60px;
+}
+
+.lapsedUser .topLabel {
+  color: #c2410c;
+}
+
+.lapsedUser .heading {
+  color: #78350f;
+}
+
+.gemGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.gemBox {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 12px;
+  padding: 16px;
+  backdrop-filter: blur(4px);
+}
+
+.gemBoxHighlight {
+  background: rgba(124, 58, 237, 0.04);
+  border-color: rgba(124, 58, 237, 0.12);
+}
+
+.gemTag {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #92400e;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gemBoxHighlight .gemTag {
+  color: #7c3aed;
+}
+
+.gemBody {
+  font-size: 13px;
+  color: #334155;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .gemGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ══════════════════════════════════
+   STATE 6: GHOST SAVER
+   Energetic, bold — blue accents on light
+   ══════════════════════════════════ */
+.ghostSaver {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 40%, #f0fdf4 100%);
+  border-color: #bae6fd;
+}
+
+.ghostSaver .cardGlow {
+  background: #0ea5e9;
+  top: -100px;
+  left: -60px;
+}
+
+.ghostSaver .topLabel {
+  color: #0369a1;
+}
+
+.ghostSaver .heading {
+  color: #0c4a6e;
+}
+
+.quickGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.quickItem {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(14, 165, 233, 0.15);
+  border-radius: 12px;
+  padding: 14px 14px 14px 18px;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(4px);
+}
+
+.quickItem::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(180deg, #0ea5e9, #0284c7);
+}
+
+.quickItemTime {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #0369a1;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.quickItemTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0c4a6e;
+  line-height: 1.4;
+}
+
+.successMsg {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #059669;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .quickGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ══════════════════════════════════
+   STATE 7: DEEP RETURNER
+   Premium dark — navy/indigo with cyan accents
+   ══════════════════════════════════ */
+.deepReturner {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.deepReturner .cardGlow {
+  background: #6366f1;
+  top: -80px;
+  right: -60px;
+  opacity: 0.25;
+}
+
+.deepReturner .topLabel {
+  color: #818cf8;
+}
+
+.deepReturner .heading {
+  color: #e0e7ff;
+}
+
+.deepReturner .desc {
+  color: #94a3b8;
+}
+
+.thesisCard {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(129, 140, 248, 0.15);
+  border-radius: 12px;
+  padding: 24px;
+  backdrop-filter: blur(8px);
+}
+
+.thesisIcon {
+  color: #38bdf8;
+  margin-bottom: 12px;
+  display: flex;
+}
+
+.thesisBody {
+  font-size: 15px;
+  color: #e2e8f0;
+  line-height: 1.65;
+  font-weight: 500;
+}
+
+.thesisFooter {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.reviewBtn {
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  color: #0c1222;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 12px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(56, 189, 248, 0.3);
+}
+
+.reviewBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.4);
+}
